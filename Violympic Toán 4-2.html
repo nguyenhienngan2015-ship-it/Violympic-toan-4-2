@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Violympic Toán 4-2</title>
+
+<style>
+body{font-family:Arial;background:#eef3ff;padding:20px}
+.box{background:#fff;padding:15px;border-radius:10px;margin-bottom:20px}
+button{padding:10px;background:#3498db;color:#fff;border:none;border-radius:6px;cursor:pointer}
+button:hover{background:#2980b9}
+.hidden{display:none}
+#timer{color:red;font-weight:bold;font-size:20px}
+.q{margin:12px 0}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #ccc;padding:6px;text-align:center}
+</style>
+</head>
+
+<body>
+
+<h1>📘 Violympic Toán 4-2</h1>
+<h2>👩‍🏫 Giáo viên: Mai Thị Lụa<h2>
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
+<select id="studentName">
+<option value="">-- Chọn học sinh --</option>
+<option>Minh</option>
+<option>Cường Yến</option>
+<option>Gia Hưng</option>
+<option>Chấn Hưng</option>
+</select>
+
+<br><br>
+
+<button onclick="startTest()">▶️ Vào làm bài</button>
+<button onclick="showTeacher()">👩‍🏫 Giáo viên</button>
+
+</div>
+
+<div class="box hidden" id="testBox">
+
+⏱ Thời gian còn lại: <span id="timer">30:00</span>
+
+<div id="quiz"></div>
+
+<button onclick="submitTest()">📤 Nộp bài</button>
+
+</div>
+
+<div class="box hidden" id="resultBox">
+
+<h2 id="result"></h2>
+
+<button onclick="location.reload()">🔁 Về trang đầu</button>
+
+</div>
+
+<div class="box hidden" id="teacherBox">
+
+<h2>📊 BẢNG ĐIỂM</h2>
+
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Học sinh</th>
+<th>Điểm</th>
+<th>Thời gian</th>
+</tr>
+</thead>
+
+<tbody id="scoreTable"></tbody>
+
+</table>
+
+<br>
+
+<button onclick="backHome()">⬅️ Quay lại</button>
+
+</div>
+
+<script>
+
+let time=1800,timer,currentStudent="";
+
+const quizData=[
+
+{q:"125 + 347 =",a:["462","472","452","482"],d:1},
+{q:"900 - 356 =",a:["544","554","564","534"],d:0},
+{q:"48 × 5 =",a:["240","250","230","220"],d:0},
+{q:"144 ÷ 12 =",a:["11","12","13","10"],d:1},
+{q:"Số nào lớn nhất?",a:["5678","5687","5768","5679"],d:2},
+{q:"25 × 4 + 10 =",a:["100","110","120","90"],d:1},
+{q:"600 ÷ 5 =",a:["100","120","110","90"],d:1},
+{q:"3/4 của 20 là:",a:["12","14","15","16"],d:2},
+{q:"Số liền sau của 999 là:",a:["1000","1001","998","1002"],d:0},
+{q:"45 × 2 =",a:["80","85","90","95"],d:2},
+
+{q:"360 ÷ 6 =",a:["50","60","70","80"],d:1},
+{q:"125 × 4 =",a:["500","520","480","450"],d:0},
+{q:"900 + 125 =",a:["1025","1015","1005","1035"],d:0},
+{q:"1000 - 675 =",a:["325","335","345","315"],d:0},
+{q:"7 × 9 =",a:["63","72","56","54"],d:0},
+
+{q:"Một lớp có 24 học sinh, chia đều thành 6 nhóm. Mỗi nhóm có:",a:["3","4","5","6"],d:1},
+{q:"5/6 của 30 là:",a:["20","25","24","22"],d:1},
+{q:"800 ÷ 8 =",a:["100","90","80","110"],d:0},
+{q:"35 × 3 =",a:["95","105","115","100"],d:1},
+{q:"600 - 245 =",a:["355","365","345","335"],d:0},
+
+{q:"Tìm x: x + 45 = 100",a:["55","65","45","50"],d:0},
+{q:"Tìm x: x - 36 = 64",a:["90","100","110","80"],d:1},
+{q:"Tìm x: 5 × x = 45",a:["8","9","10","7"],d:1},
+{q:"Tìm x: x ÷ 6 = 8",a:["48","42","36","54"],d:0},
+{q:"12 × 8 =",a:["96","86","88","98"],d:0},
+
+{q:"420 ÷ 7 =",a:["60","70","80","50"],d:0},
+{q:"3/5 của 25 =",a:["10","12","15","20"],d:2},
+{q:"250 + 350 =",a:["500","600","550","650"],d:1},
+{q:"720 ÷ 9 =",a:["70","80","90","60"],d:1},
+{q:"999 + 1 =",a:["1000","1001","1002","999"],d:0}
+
+];
+
+const quiz=document.getElementById("quiz");
+
+quizData.forEach((q,i)=>{
+let html=`<div class="q"><b>Câu ${i+1}:</b> ${q.q}<br>`;
+q.a.forEach((ans,j)=>{
+html+=`<label><input type="radio" name="q${i}" value="${j}"> ${ans}</label><br>`;
+});
+html+="</div>";
+quiz.innerHTML+=html;
+});
+
+function startTest(){
+
+let name=studentName.value;
+
+if(!name){
+alert("Chọn học sinh!");
+return;
+}
+
+currentStudent=name;
+
+loginBox.classList.add("hidden");
+testBox.classList.remove("hidden");
+
+timer=setInterval(()=>{
+
+let m=Math.floor(time/60),
+s=time%60;
+
+timerSpan.innerText=m+":"+(s<10?"0":"")+s;
+
+time--;
+
+if(time<0)submitTest();
+
+},1000);
+
+}
+
+function submitTest(){
+
+clearInterval(timer);
+
+let score=0;
+
+quizData.forEach((q,i)=>{
+
+let c=document.querySelector(`input[name="q${i}"]:checked`);
+
+if(c && Number(c.value)===q.d)score++;
+
+});
+
+let data=JSON.parse(localStorage.getItem("scores")||"[]");
+
+data.push({
+name:currentStudent,
+score:score+"/30",
+time:new Date().toLocaleTimeString()
+});
+
+localStorage.setItem("scores",JSON.stringify(data));
+
+testBox.classList.add("hidden");
+resultBox.classList.remove("hidden");
+
+result.innerText="🎉 "+currentStudent+" đạt "+score+"/30 điểm";
+
+}
+
+function showTeacher(){
+
+loginBox.classList.add("hidden");
+teacherBox.classList.remove("hidden");
+
+let data=JSON.parse(localStorage.getItem("scores")||"[]");
+
+scoreTable.innerHTML=data.map((r,i)=>
+`<tr>
+<td>${i+1}</td>
+<td>${r.name}</td>
+<td>${r.score}</td>
+<td>${r.time}</td>
+</tr>`
+).join("");
+
+}
+
+function backHome(){
+teacherBox.classList.add("hidden");
+loginBox.classList.remove("hidden");
+}
+
+const timerSpan=document.getElementById("timer");
+
+</script>
+
+</body>
+</html>
